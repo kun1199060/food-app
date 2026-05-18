@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/MyOrders.css";
+import API_URL from "../config";
 
 function MyOrders({ user }) {
   const navigate = useNavigate();
@@ -15,14 +16,13 @@ function MyOrders({ user }) {
   const fetchOrders = async () => {
     try {
       const token = localStorage.getItem("kkj-token");
-      const res   = await fetch("http://localhost:5000/api/orders/my", {
+      const res   = await fetch(`${API_URL}/api/orders/my`, {
         headers: { "Authorization": `Bearer ${token}` },
       });
       const data = await res.json();
       setOrders(Array.isArray(data) ? data : []);
     } catch (err) {
       console.log("Fetch orders error:", err);
-      // Fallback sample orders
       setOrders([
         {
           _id: "1", orderId: "KKJ104521",
@@ -33,18 +33,6 @@ function MyOrders({ user }) {
             { name: "Biryani",        quantity: 2, price: 329 },
           ],
           totalAmount: 957,
-          restaurantName: "Khana Khalo Ji",
-        },
-        {
-          _id: "2", orderId: "KKJ104498",
-          createdAt: "2025-05-14T13:15:00",
-          status: "Delivered",
-          items: [
-            { name: "Masala Dosa", quantity: 2, price: 119 },
-            { name: "Mango Lassi", quantity: 2, price: 89  },
-          ],
-          totalAmount: 416,
-          restaurantName: "Khana Khalo Ji",
         },
       ]);
     }
@@ -52,10 +40,10 @@ function MyOrders({ user }) {
   };
 
   const getStatusColor = (status) => {
-    if (status === "Delivered")   return "#22c55e";
-    if (status === "Cancelled")   return "#ef4444";
-    if (status === "On the way")  return "#f5a623";
-    if (status === "Preparing")   return "#3b82f6";
+    if (status === "Delivered")  return "#22c55e";
+    if (status === "Cancelled")  return "#ef4444";
+    if (status === "On the way") return "#f5a623";
+    if (status === "Preparing")  return "#3b82f6";
     return "#888";
   };
 
@@ -86,11 +74,11 @@ function MyOrders({ user }) {
       </div>
 
       {loading ? (
-        <p style={{ color: "#555", textAlign: "center", padding: "40px" }}>
+        <p style={{ color:"#555", textAlign:"center", padding:"40px" }}>
           Loading orders...
         </p>
       ) : orders.length === 0 ? (
-        <div className="orders-empty" style={{ background: "#1a1a1a", borderRadius: "16px", padding: "60px" }}>
+        <div className="orders-empty" style={{ background:"#1a1a1a", borderRadius:"16px", padding:"60px" }}>
           <div className="orders-empty-icon">🛒</div>
           <h2>No orders yet!</h2>
           <p>Order something delicious first</p>
@@ -100,8 +88,6 @@ function MyOrders({ user }) {
         <div className="orders-list">
           {orders.map((order, i) => (
             <div key={i} className="order-card">
-
-              {/* Top */}
               <div className="order-top">
                 <div className="order-top-left">
                   <h4>Khana Khalo Ji 🍽️</h4>
@@ -121,21 +107,15 @@ function MyOrders({ user }) {
                 </span>
               </div>
 
-              {/* Items */}
               <div className="order-items">
                 {order.items?.map((item, j) => (
                   <div key={j} className="order-item-row">
-                    <span className="order-item-name">
-                      {item.quantity}x {item.name}
-                    </span>
-                    <span className="order-item-price">
-                      ₹{item.price * item.quantity}
-                    </span>
+                    <span className="order-item-name">{item.quantity}x {item.name}</span>
+                    <span className="order-item-price">₹{item.price * item.quantity}</span>
                   </div>
                 ))}
               </div>
 
-              {/* Bottom */}
               <div className="order-bottom">
                 <div className="order-id-text">
                   Order #{order.orderId || order._id?.slice(-6).toUpperCase()}
@@ -145,11 +125,9 @@ function MyOrders({ user }) {
                 </div>
               </div>
 
-              {/* Reorder */}
               <button className="reorder-btn" onClick={() => navigate("/home")}>
                 🔄 Reorder
               </button>
-
             </div>
           ))}
         </div>

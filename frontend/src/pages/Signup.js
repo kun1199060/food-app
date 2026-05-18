@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/AuthForm.css";
+import API_URL from "../config";
 
 function Signup({ showToast }) {
   const [name, setName]         = useState("");
@@ -28,35 +29,28 @@ function Signup({ showToast }) {
     }
     setLoading(true);
     try {
-      const res  = await fetch("http://localhost:5000/api/auth/signup", {
+      const response = await fetch(`${API_URL}/api/auth/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),
       });
-      const data = await res.json();
-      if (res.ok) {
-        showToast && showToast("Account created! Redirecting to login... ✅", "success");
-        setTimeout(() => navigate("/login"), 1500);
+      const data = await response.json();
+      if (response.ok) {
+        localStorage.setItem("kkj-token", data.token);
+        showToast && showToast("Account created! ✅", "success");
+        setUser(data.user);
+        navigate("/home");
       } else {
         showToast && showToast(data.message || "Signup failed!", "error");
       }
-    } catch {
+    } catch (error) {
       showToast && showToast("Cannot connect to server. ❌", "error");
     }
     setLoading(false);
   };
 
-  // Signup successful ke baad:
-if (res.ok) {
-  localStorage.setItem("kkj-token", data.token);
-  showToast && showToast("Account created! ✅", "success");
-  setUser(data.user);
-  navigate("/home");
-}
-
   return (
     <div className="auth-page">
-      {/* Left panel */}
       <div className="auth-left">
         <div className="auth-left-content">
           <div className="auth-brand">🍽️ Khana Khalo Ji</div>
@@ -72,7 +66,6 @@ if (res.ok) {
         </div>
       </div>
 
-      {/* Right panel */}
       <div className="auth-right">
         <div className="auth-box">
           <div className="auth-box-header">
@@ -113,8 +106,6 @@ if (res.ok) {
                 {showPass ? "🙈" : "👁️"}
               </span>
             </div>
-
-            {/* Password strength */}
             {password.length > 0 && (
               <div className="strength-wrap">
                 <div className="strength-bar">

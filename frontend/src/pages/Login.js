@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/AuthForm.css";
+import API_URL from "../config";
 
 function Login({ setUser, showToast }) {
   const [email, setEmail]       = useState("");
@@ -16,37 +17,28 @@ function Login({ setUser, showToast }) {
     }
     setLoading(true);
     try {
-      const res  = await fetch("http://localhost:5000/api/auth/login", {
+      const response = await fetch(`${API_URL}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      const data = await res.json();
-      if (res.ok) {
+      const data = await response.json();
+      if (response.ok) {
+        localStorage.setItem("kkj-token", data.token);
         showToast && showToast(`Welcome back, ${data.user.name}! 👋`, "success");
         setUser(data.user);
         navigate("/home");
       } else {
         showToast && showToast(data.message || "Login failed!", "error");
       }
-    } catch {
+    } catch (error) {
       showToast && showToast("Cannot connect to server. ❌", "error");
     }
     setLoading(false);
   };
 
-  // Login successful ke baad yeh add karo:
-if (res.ok) {
-  // Save JWT token to localStorage
-  localStorage.setItem("kkj-token", data.token);
-  showToast && showToast(`Welcome back, ${data.user.name}! 👋`, "success");
-  setUser(data.user);
-  navigate("/home");
-}
-
   return (
     <div className="auth-page">
-      {/* Left panel */}
       <div className="auth-left">
         <div className="auth-left-content">
           <div className="auth-brand">🍽️ Khana Khalo Ji</div>
@@ -62,7 +54,6 @@ if (res.ok) {
         </div>
       </div>
 
-      {/* Right panel */}
       <div className="auth-right">
         <div className="auth-box">
           <div className="auth-box-header">
