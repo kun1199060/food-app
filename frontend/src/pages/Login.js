@@ -2,16 +2,18 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/AuthForm.css";
 
-function Login({ setUser }) {
+function Login({ setUser, showToast }) {
   const [email, setEmail]       = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
-  const [message, setMessage]   = useState("");
   const [loading, setLoading]   = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async () => {
-    if (!email || !password) { setMessage("Please fill all fields"); return; }
+    if (!email || !password) {
+      showToast && showToast("Please fill all fields! ⚠️", "error");
+      return;
+    }
     setLoading(true);
     try {
       const res  = await fetch("http://localhost:5000/api/auth/login", {
@@ -21,23 +23,33 @@ function Login({ setUser }) {
       });
       const data = await res.json();
       if (res.ok) {
+        showToast && showToast(`Welcome back, ${data.user.name}! 👋`, "success");
         setUser(data.user);
-        navigate("/");
+        navigate("/home");
       } else {
-        setMessage(data.message);
+        showToast && showToast(data.message || "Login failed!", "error");
       }
     } catch {
-      setMessage("Cannot connect to server.");
+      showToast && showToast("Cannot connect to server. ❌", "error");
     }
     setLoading(false);
   };
+
+  // Login successful ke baad yeh add karo:
+if (res.ok) {
+  // Save JWT token to localStorage
+  localStorage.setItem("kkj-token", data.token);
+  showToast && showToast(`Welcome back, ${data.user.name}! 👋`, "success");
+  setUser(data.user);
+  navigate("/home");
+}
 
   return (
     <div className="auth-page">
       {/* Left panel */}
       <div className="auth-left">
         <div className="auth-left-content">
-          <div className="auth-brand">🍔 QuickBite</div>
+          <div className="auth-brand">🍽️ Khana Khalo Ji</div>
           <h2>Hunger has a solution.</h2>
           <p>Order from 500+ restaurants. Hot, fresh food delivered in 30 minutes.</p>
           <div className="auth-perks">
@@ -50,7 +62,7 @@ function Login({ setUser }) {
         </div>
       </div>
 
-      {/* Right panel — form */}
+      {/* Right panel */}
       <div className="auth-right">
         <div className="auth-box">
           <div className="auth-box-header">
@@ -67,6 +79,7 @@ function Login({ setUser }) {
                 placeholder="you@example.com"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
+                onKeyDown={e => e.key === "Enter" && handleLogin()}
               />
             </div>
           </div>
@@ -87,8 +100,6 @@ function Login({ setUser }) {
               </span>
             </div>
           </div>
-
-          {message && <p className="auth-msg error">{message}</p>}
 
           <button className="auth-btn" onClick={handleLogin} disabled={loading}>
             {loading ? <span className="spinner"></span> : "Login →"}

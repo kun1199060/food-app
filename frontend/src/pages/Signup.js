@@ -2,12 +2,11 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/AuthForm.css";
 
-function Signup() {
+function Signup({ showToast }) {
   const [name, setName]         = useState("");
   const [email, setEmail]       = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
-  const [message, setMessage]   = useState("");
   const [loading, setLoading]   = useState(false);
   const navigate = useNavigate();
 
@@ -19,8 +18,14 @@ function Signup() {
   const strengthColor = ["", "#ef4444", "#f5a623", "#22c55e"];
 
   const handleSignup = async () => {
-    if (!name || !email || !password) { setMessage("Please fill all fields"); return; }
-    if (password.length < 6) { setMessage("Password too short (min 6 chars)"); return; }
+    if (!name || !email || !password) {
+      showToast && showToast("Please fill all fields! ⚠️", "error");
+      return;
+    }
+    if (password.length < 6) {
+      showToast && showToast("Password too short! Min 6 characters. ⚠️", "error");
+      return;
+    }
     setLoading(true);
     try {
       const res  = await fetch("http://localhost:5000/api/auth/signup", {
@@ -30,23 +35,31 @@ function Signup() {
       });
       const data = await res.json();
       if (res.ok) {
-        setMessage("success");
+        showToast && showToast("Account created! Redirecting to login... ✅", "success");
         setTimeout(() => navigate("/login"), 1500);
       } else {
-        setMessage(data.message);
+        showToast && showToast(data.message || "Signup failed!", "error");
       }
     } catch {
-      setMessage("Cannot connect to server.");
+      showToast && showToast("Cannot connect to server. ❌", "error");
     }
     setLoading(false);
   };
+
+  // Signup successful ke baad:
+if (res.ok) {
+  localStorage.setItem("kkj-token", data.token);
+  showToast && showToast("Account created! ✅", "success");
+  setUser(data.user);
+  navigate("/home");
+}
 
   return (
     <div className="auth-page">
       {/* Left panel */}
       <div className="auth-left">
         <div className="auth-left-content">
-          <div className="auth-brand">🍔 QuickBite</div>
+          <div className="auth-brand">🍽️ Khana Khalo Ji</div>
           <h2>Join 10 lakh+ food lovers.</h2>
           <p>Sign up free and get 50% off on your first order with code FIRST50.</p>
           <div className="auth-perks">
@@ -100,7 +113,8 @@ function Signup() {
                 {showPass ? "🙈" : "👁️"}
               </span>
             </div>
-            {/* Password strength bar */}
+
+            {/* Password strength */}
             {password.length > 0 && (
               <div className="strength-wrap">
                 <div className="strength-bar">
@@ -116,12 +130,6 @@ function Signup() {
               </div>
             )}
           </div>
-
-          {message === "success" ? (
-            <p className="auth-msg success">✓ Account created! Redirecting to login...</p>
-          ) : message ? (
-            <p className="auth-msg error">{message}</p>
-          ) : null}
 
           <button className="auth-btn" onClick={handleSignup} disabled={loading}>
             {loading ? <span className="spinner"></span> : "Create Account →"}

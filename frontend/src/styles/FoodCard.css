@@ -158,3 +158,24 @@
   border-color: #22c55e;
   color: white;
 }
+
+/* Wishlist heart button */
+.wish-btn {
+  position: absolute;
+  top: 36px;
+  right: 10px;
+  background: rgba(0,0,0,0.5);
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+  cursor: pointer;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+}
+.wish-btn:hover   { transform: scale(1.2); }
+.wish-btn.wished  { background: rgba(236,72,153,0.2); }

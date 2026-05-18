@@ -14,10 +14,10 @@ function Navbar({ user, setUser, cartCount }) {
   return (
     <nav className="navbar">
       {/* Logo */}
-      <div className="navbar-logo" onClick={() => navigate("/")}>
-        <span className="logo-icon">🍔</span>
-        <span className="logo-text">QuickBite</span>
-      </div>
+<div className="navbar-logo" onClick={() => navigate("/home")}>
+  <span className="logo-icon">🍽️</span>
+  <span className="logo-text">Khana Khalo Ji</span>
+</div>
 
       {/* Location */}
       <div className="navbar-location">
@@ -43,16 +43,19 @@ function Navbar({ user, setUser, cartCount }) {
       {/* Right Links */}
       <div className="navbar-links">
         {user ? (
-          <>
-            <span className="user-greeting">Hi, {user.name}!</span>
-            <button className="btn-logout" onClick={handleLogout}>Logout</button>
-          </>
-        ) : (
-          <>
-            <Link to="/login" className="nav-link">Login</Link>
-            <Link to="/signup" className="nav-link signup">Sign Up</Link>
-          </>
-        )}
+  <>
+    <span className="user-greeting" onClick={() => navigate("/profile")}
+      style={{ cursor: "pointer" }}>
+      Hi, {user.name}! 👤
+    </span>
+    <button className="btn-logout" onClick={handleLogout}>Logout</button>
+  </>
+) : (
+  <>
+    <Link to="/login"  className="nav-link">Login</Link>
+    <Link to="/signup" className="nav-link signup">Sign Up</Link>
+  </>
+)}
         <Link to="/cart" className="cart-link">
           🛒 Cart
           {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}

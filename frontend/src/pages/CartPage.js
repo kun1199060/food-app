@@ -36,10 +36,42 @@ function CartPage({ cartItems, setCartItems }) {
     }
   };
 
-  const handleOrder = () => {
-    navigate("/order-success");
-    setCartItems([]);
-  };
+  const handleOrder = async () => {
+  const token = localStorage.getItem("kkj-token");
+
+  if (token) {
+    // Save order to backend
+    try {
+      await fetch("http://localhost:5000/api/orders/place", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          items: cartItems.map(i => ({
+            foodId:   i.id,
+            name:     i.name,
+            price:    i.price,
+            quantity: i.quantity,
+            emoji:    i.emoji,
+          })),
+          totalAmount:   getTotal(),
+          deliveryFee:   getDelivery(),
+          discount:      discount,
+          couponUsed:    coupon,
+          address:       "Mathura, UP",
+          paymentMethod: "COD",
+        }),
+      });
+    } catch (err) {
+      console.log("Order save error:", err);
+    }
+  }
+
+  setCartItems([]);
+  navigate("/order-success");
+};
 
   return (
     <div className="cart-page">

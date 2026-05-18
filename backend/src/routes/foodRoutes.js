@@ -1,9 +1,11 @@
-// Food Routes - get all food items
 const express = require("express");
-const router = express.Router();
-const { getAllFoods } = require("../controllers/foodController");
+const router  = express.Router();
+const { getAllFoods, seedFoods } = require("../controllers/foodController");
 
 // GET /api/food
 router.get("/", getAllFoods);
+
+// POST /api/food/seed  (run once to add foods to DB)
+router.post("/seed", seedFoods);
 
 module.exports = router;

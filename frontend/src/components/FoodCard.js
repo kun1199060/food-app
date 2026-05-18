@@ -1,26 +1,50 @@
 import React, { useState } from "react";
 import "../styles/FoodCard.css";
 
-function FoodCard({ food, addToCart, user }) {
+function FoodCard({ food, addToCart, user, onOpenModal, showToast, wishlist, toggleWish }) {
   const [added, setAdded] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const isWished = wishlist && wishlist.includes(food.id);
 
-  const handleAdd = () => {
-    if (!user) { alert("Please login to add items!"); return; }
+  const handleAdd = (e) => {
+    e.stopPropagation();
+    if (!user) {
+      showToast("Please login to add items! 🔐", "error");
+      return;
+    }
     addToCart(food);
     setAdded(true);
+    showToast(`${food.name} added to cart! 🛒`, "success");
     setTimeout(() => setAdded(false), 1500);
   };
 
+  const handleWish = (e) => {
+    e.stopPropagation();
+    toggleWish(food.id);
+    if (isWished) {
+      showToast(`${food.name} removed from wishlist`, "info");
+    } else {
+      showToast(`${food.name} added to wishlist! ❤️`, "wish");
+    }
+  };
+
   return (
-    <div className="food-card">
+    <div className="food-card" onClick={() => onOpenModal(food)}>
+
+      {/* Veg indicator */}
       <div className={`veg-indicator ${food.veg ? "veg" : "nonveg"}`}>
         <span></span>
       </div>
 
+      {/* Wishlist heart */}
+      <button className={`wish-btn ${isWished ? "wished" : ""}`} onClick={handleWish}>
+        {isWished ? "❤️" : "🤍"}
+      </button>
+
+      {/* Tag */}
       {food.tag && <div className="food-tag">{food.tag}</div>}
 
-      {/* Real image */}
+      {/* Image */}
       <div className="food-img-area">
         {imgError ? (
           <span className="food-emoji-fallback">{food.emoji}</span>
@@ -34,6 +58,7 @@ function FoodCard({ food, addToCart, user }) {
         )}
       </div>
 
+      {/* Body */}
       <div className="food-body">
         <div className="food-meta-row">
           <span className="food-rating">⭐ {food.rating}</span>

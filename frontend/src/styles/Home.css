@@ -396,3 +396,174 @@
 .restaurant-card:hover .rest-img {
   transform: scale(1.06);
 }
+
+/* ── ADVANCED FILTER BAR ── */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.filter-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 8px 12px;
+  flex: 1;
+  min-width: 160px;
+  transition: border-color 0.2s;
+}
+.filter-search:focus-within { border-color: #ff6b35; }
+.filter-search input {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 13px;
+  font-family: "Poppins", sans-serif;
+  color: #fff;
+  flex: 1;
+  min-width: 80px;
+}
+.filter-search input::placeholder { color: #555; }
+.clear-search { color: #555; cursor: pointer; font-size: 12px; }
+.clear-search:hover { color: #ff6b35; }
+
+/* Price & Rating sliders */
+.filter-range {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 100px;
+}
+.range-label {
+  font-size: 11px;
+  color: #666;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.price-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 3px;
+  background: #333;
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+}
+.price-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  background: #ff6b35;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* Veg / Non-Veg switcher */
+.veg-switcher {
+  display: flex;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.veg-switch-btn {
+  background: transparent;
+  border: none;
+  color: #666;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-family: "Poppins", sans-serif;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.veg-switch-btn:hover { color: #fff; background: #1e1e1e; }
+.veg-switch-btn.active-all    { background: #ff6b35; color: white; }
+.veg-switch-btn.active-veg    { background: #22c55e; color: white; }
+.veg-switch-btn.active-nonveg { background: #ef4444; color: white; }
+
+.veg-dot-green {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  flex-shrink: 0;
+}
+.veg-dot-red {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  flex-shrink: 0;
+}
+
+/* Clear button */
+.clear-btn {
+  background: transparent;
+  border: 1px solid #333;
+  color: #666;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: "Poppins", sans-serif;
+  transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.clear-btn:hover { border-color: #ff6b35; color: #ff6b35; }
+
+/* ── SKELETON LOADING ── */
+.skeleton-card {
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.skeleton-img {
+  height: 160px;
+  background: #222;
+}
+.skeleton-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.skeleton-line {
+  height: 12px;
+  background: #222;
+  border-radius: 6px;
+}
+
+/* Shimmer animation */
+.shimmer {
+  background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Result count update */
+.result-count {
+  font-size: 12px;
+  color: #555;
+  margin-bottom: 20px;
+  font-weight: 500;
+}

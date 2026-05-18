@@ -1,9 +1,9 @@
-// Database connection setup using Mongoose
 const mongoose = require("mongoose");
 
 const connectDB = async () => {
   try {
-    await mongoose.connect("mongodb://localhost:27017/foodapp");
+    const uri = process.env.MONGO_URI || "mongodb://localhost:27017/khanakhalo";
+    await mongoose.connect(uri);
     console.log("MongoDB connected successfully");
   } catch (error) {
     console.log("MongoDB connection failed:", error.message);

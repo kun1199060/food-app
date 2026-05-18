@@ -1,60 +1,70 @@
-// Auth Controller - handles signup and login logic
+// Auth Controller - signup and login with JWT
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
+const { generateToken } = require("../config/jwt");
 
-// Signup - create new user
+// Signup
 const signup = async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
-    // Check if user already exists
+    // Check if user exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ message: "Email already registered" });
     }
 
-    // Hash the password before saving
+    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create new user
-    const newUser = new User({
-      name,
-      email,
-      password: hashedPassword,
-    });
-
+    // Create user
+    const newUser = new User({ name, email, password: hashedPassword });
     await newUser.save();
 
-    res.status(201).json({ message: "User registered successfully" });
+    // Generate JWT token
+    const token = generateToken(newUser._id);
+
+    res.status(201).json({
+      message: "User registered successfully",
+      token,
+      user: {
+        id:    newUser._id,
+        name:  newUser.name,
+        email: newUser.email,
+      },
+    });
   } catch (error) {
     console.log("Signup error:", error.message);
     res.status(500).json({ message: "Server error" });
   }
 };
 
-// Login - check email and password
+// Login
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Find user by email
+    // Find user
     const user = await User.findOne({ email });
     if (!user) {
       return res.status(400).json({ message: "User not found" });
     }
 
-    // Compare password
+    // Check password
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(400).json({ message: "Wrong password" });
     }
 
-    // Send back basic user info (no JWT for simplicity)
+    // Generate JWT token
+    const token = generateToken(user._id);
+
     res.json({
       message: "Login successful",
+      token,
       user: {
-        id: user._id,
-        name: user.name,
+        id:    user._id,
+        name:  user.name,
         email: user.email,
       },
     });
@@ -64,4 +74,15 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { signup, login };
+// Get current user profile
+const getProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId).select("-password");
+    if (!user) return res.status(404).json({ message: "User not found" });
+    res.json(user);
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+module.exports = { signup, login, getProfile };

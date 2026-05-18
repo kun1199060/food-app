@@ -112,7 +112,7 @@ const RESTAURANTS = [
 
 const CATEGORIES = ["All", "Burger", "Pizza", "Pasta", "Chinese", "South", "Drinks", "Desserts"];
 
-export default function Home({ addToCart, user }) {
+export default function Home({ addToCart, user, showToast, onOpenModal, wishlist, toggleWish }) {
   const [activecat, setActivecat]         = useState("All");
   const [vegOnly, setVegOnly]             = useState(false);
   const [sortBy, setSortBy]               = useState("default");
@@ -247,6 +247,7 @@ export default function Home({ addToCart, user }) {
 
           {/* Result count */}
           <p className="result-count">{filtered.length} items found</p>
+          
 
           {/* Grid */}
           {filtered.length === 0 ? (
@@ -259,7 +260,15 @@ export default function Home({ addToCart, user }) {
           ) : (
             <div className="food-grid">
               {filtered.map(food => (
-                <FoodCard key={food.id} food={food} addToCart={addToCart} user={user} />
+    <FoodCard
+      key={food.id}
+      food={food}
+      addToCart={addToCart}
+      user={user}
+      showToast={showToast}
+      onOpenModal={onOpenModal}
+      wishlist={wishlist}
+      toggleWish={toggleWish} />
               ))}
             </div>
           )}
